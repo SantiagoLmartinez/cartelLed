@@ -11,12 +11,24 @@ const selectMask = (maskId) => {
 }
 
 const getMaskColor = (maskId) => {
-  const colors = { 'classic-red': '#ff0000' }
+  const colors = {
+    'classic-red': '#ff0000',
+    'neon-green': '#00ff41',
+    'cool-blue': '#0088ff',
+    'warm-amber': '#ff8800',
+    'rgb-rainbow': '#ff00ff'
+  }
   return colors[maskId] || '#ff0000'
 }
 
 const getMaskGradient = (maskId) => {
-  const gradients = { 'classic-red': 'linear-gradient(135deg, #330000 0%, #660000 100%)' }
+  const gradients = {
+    'classic-red': 'linear-gradient(135deg, #330000 0%, #660000 100%)',
+    'neon-green': 'linear-gradient(135deg, #003300 0%, #006600 100%)',
+    'cool-blue': 'linear-gradient(135deg, #001133 0%, #002266 100%)',
+    'warm-amber': 'linear-gradient(135deg, #331500 0%, #663300 100%)',
+    'rgb-rainbow': 'linear-gradient(135deg, #330033 0%, #660066 100%)'
+  }
   return gradients[maskId] || 'linear-gradient(135deg, #333333 0%, #666666 100%)'
 }
 </script>

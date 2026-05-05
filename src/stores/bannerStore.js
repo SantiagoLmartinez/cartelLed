@@ -11,12 +11,32 @@ export const useBannerStore = defineStore('banner', () => {
   const fontSize = ref(40)      // Tamaño de fuente (20-72px)
   const ledSize = ref(4)        // cellSize (3-6px)
 
-  // Máscaras disponibles
+  // Máscaras disponibles (Fase 2 completa)
   const masks = ref([
     {
       id: 'classic-red',
       name: 'Classic Red',
       description: 'LED clásico rojo de los 80s/90s'
+    },
+    {
+      id: 'neon-green',
+      name: 'Neon Green',
+      description: 'Verde neón cyberpunk estilo Matrix'
+    },
+    {
+      id: 'cool-blue',
+      name: 'Cool Blue',
+      description: 'Azul hielo moderno y elegante'
+    },
+    {
+      id: 'warm-amber',
+      name: 'Warm Amber',
+      description: 'Ámbar cálido vintage retro'
+    },
+    {
+      id: 'rgb-rainbow',
+      name: 'RGB Rainbow',
+      description: 'Arcoíris dinámico multicolor'
     }
   ])
 

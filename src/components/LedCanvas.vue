@@ -2,7 +2,22 @@
 import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useBannerStore } from '../stores/bannerStore'
 import { LedRenderer } from '../engine/LedRenderer'
+
+// Importar todas las máscaras
 import { classicRedMask } from '../engine/masks/classicRed'
+import { neonGreenMask } from '../engine/masks/neonGreen'
+import { coolBlueMask } from '../engine/masks/coolBlue'
+import { warmAmberMask } from '../engine/masks/warmAmber'
+import { rgbRainbowMask } from '../engine/masks/rgbRainbow'
+
+// Mapa de máscaras por ID
+const maskMap = {
+  'classic-red': classicRedMask,
+  'neon-green': neonGreenMask,
+  'cool-blue': coolBlueMask,
+  'warm-amber': warmAmberMask,
+  'rgb-rainbow': rgbRainbowMask
+}
 
 const props = defineProps({
   fullscreen: {
@@ -16,6 +31,11 @@ const store = useBannerStore()
 let renderer = null
 let animationId = null
 
+// Obtener la máscara activa según el store
+const getActiveMask = () => {
+  return maskMap[store.activeMaskId] || classicRedMask
+}
+
 // Inicializar renderer con parámetros del store
 const initRenderer = () => {
   if (canvasRef.value) {
@@ -23,7 +43,7 @@ const initRenderer = () => {
     const ctx = canvas.getContext('2d')
     
     renderer = new LedRenderer(canvas, ctx, {
-      mask: classicRedMask,
+      mask: getActiveMask(),
       text: store.text,
       speed: store.speedMultiplier * 2,
       fontSize: store.fontSize,
@@ -82,7 +102,7 @@ watch(() => store.text, (newText) => {
 
 watch(() => store.activeMaskId, () => {
   if (renderer) {
-    renderer.setMask(classicRedMask)
+    renderer.setMask(getActiveMask())
   }
 })
 
