@@ -69,23 +69,6 @@ onUnmounted(() => {
 
     <!-- Modo Editor -->
     <div v-if="!isFullscreen" class="editor-mode">
-      <header class="app-header">
-        <div class="header-content">
-          <div class="header-brand">
-            <div class="header-logo">
-              <span class="logo-dot"></span>
-              <span class="logo-dot"></span>
-              <span class="logo-dot"></span>
-            </div>
-            <h1>LED Banner</h1>
-          </div>
-          <div class="header-badge">
-            <span class="badge-dot"></span>
-            <span class="badge-text">En Vivo</span>
-          </div>
-        </div>
-      </header>
-
       <main class="editor-content">
         <TextInput />
         
@@ -115,6 +98,20 @@ onUnmounted(() => {
   </div>
 </template>
 
+<style>
+/* Reset global */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #000;
+  min-height: 100vh;
+}
+</style>
+
 <style scoped>
 .app-container {
   min-height: 100vh;
@@ -130,99 +127,6 @@ onUnmounted(() => {
   min-height: 100vh;
   max-width: 900px;
   margin: 0 auto;
-}
-
-/* HEADER */
-.app-header {
-  background: rgba(18, 18, 18, 0.95);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(255, 51, 51, 0.1);
-  padding: 0.75rem 1.5rem;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-}
-
-.header-content {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  max-width: 900px;
-  margin: 0 auto;
-}
-
-.header-brand {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.header-logo {
-  display: flex;
-  gap: 3px;
-  align-items: center;
-}
-
-.logo-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #ff3333;
-  box-shadow: 0 0 6px rgba(255, 51, 51, 0.8);
-  animation: logoPulse 2s ease-in-out infinite;
-}
-
-.logo-dot:nth-child(2) {
-  animation-delay: 0.3s;
-}
-
-.logo-dot:nth-child(3) {
-  animation-delay: 0.6s;
-}
-
-@keyframes logoPulse {
-  0%, 100% { opacity: 0.5; transform: scale(0.8); }
-  50% { opacity: 1; transform: scale(1.2); }
-}
-
-.header-brand h1 {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: -0.5px;
-  background: linear-gradient(135deg, #ff3333 0%, #ff6666 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.header-badge {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  background: rgba(255, 51, 51, 0.1);
-  border: 1px solid rgba(255, 51, 51, 0.2);
-  padding: 0.3rem 0.75rem;
-  border-radius: 20px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #ff6666;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.badge-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #00ff44;
-  animation: livePulse 1.5s ease-in-out infinite;
-}
-
-@keyframes livePulse {
-  0%, 100% { opacity: 1; box-shadow: 0 0 4px #00ff44; }
-  50% { opacity: 0.4; box-shadow: none; }
 }
 
 /* CONTENIDO */
@@ -419,7 +323,5 @@ onUnmounted(() => {
 @media (max-width: 480px) {
   .editor-content { padding: 1rem; }
   .led-frame { padding: 1.5rem 1rem; }
-  .header-badge .badge-text { display: none; }
-  .header-brand h1 { font-size: 1rem; }
 }
 </style>
