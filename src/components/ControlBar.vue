@@ -1,5 +1,6 @@
 <script setup>
 import { useBannerStore } from '../stores/bannerStore'
+import { ref } from 'vue'
 
 const store = useBannerStore()
 
@@ -7,197 +8,167 @@ const togglePlay = () => {
   store.togglePlay()
 }
 
-const toggleFullscreen = async () => {
-  store.toggleFullscreen()
-  
-  // Intentar fullscreen API
-  if (store.isFullscreen) {
-    try {
-      if (document.documentElement.requestFullscreen) {
-        await document.documentElement.requestFullscreen()
-      }
-    } catch (error) {
-      console.log('Fullscreen API no disponible:', error)
-    }
-  } else {
-    try {
-      if (document.exitFullscreen) {
-        await document.exitFullscreen()
-      }
-    } catch (error) {
-      console.log('Error al salir de fullscreen:', error)
-    }
-  }
-}
+const showConfig = ref(false)
 </script>
 
 <template>
-  <div class="control-bar">
-    <div class="controls-left">
-      <!-- Botón Play/Pause -->
-      <button 
-        class="control-btn"
-        :class="{ active: store.isPlaying }"
-        @click="togglePlay"
-        :title="store.isPlaying ? 'Pausar' : 'Reproducir'"
-      >
-        <span class="btn-icon">
-          {{ store.isPlaying ? '⏸️' : '▶️' }}
-        </span>
-        <span class="btn-label">
-          {{ store.isPlaying ? 'Pausar' : 'Play' }}
-        </span>
-      </button>
-    </div>
-    
-    <div class="controls-center">
-      <!-- Control de velocidad -->
-      <div class="speed-control">
-        <label class="speed-label">Velocidad:</label>
-        <input
-          type="range"
-          min="0.5"
-          max="3"
-          step="0.5"
-          :value="store.speedMultiplier"
-          @input="store.setSpeedMultiplier(parseFloat($event.target.value))"
-          class="speed-slider"
+  <!-- Sección de configuración colapsable -->
+  <div class="config-section">
+    <button class="config-toggle" @click="showConfig = !showConfig">
+      <span class="toggle-icon">{{ showConfig ? '▼' : '▶' }}</span>
+      <span class="toggle-text">Configuración</span>
+      <span class="toggle-badge">{{ store.speedMultiplier }}x</span>
+    </button>
+
+    <div v-if="showConfig" class="config-body">
+      <!-- Play / Pause -->
+      <div class="config-row">
+        <span class="config-label">Reproducción</span>
+        <button 
+          class="play-btn"
+          :class="{ playing: store.isPlaying }"
+          @click="togglePlay"
         >
-        <span class="speed-value">{{ store.speedMultiplier }}x</span>
+          <span class="play-icon">{{ store.isPlaying ? '⏸' : '▶' }}</span>
+          {{ store.isPlaying ? 'Pausar' : 'Play' }}
+        </button>
       </div>
-    </div>
-    
-    <div class="controls-right">
-      <!-- Botón Fullscreen -->
-      <button 
-        class="control-btn primary"
-        :class="{ active: store.isFullscreen }"
-        @click="toggleFullscreen"
-        :title="store.isFullscreen ? 'Salir de Pantalla Completa' : 'Pantalla Completa'"
-      >
-        <span class="btn-icon">
-          {{ store.isFullscreen ? '📐' : '🖥️' }}
-        </span>
-        <span class="btn-label">
-          {{ store.isFullscreen ? 'Salir' : 'Display' }}
-        </span>
-      </button>
+
+      <!-- Velocidad -->
+      <div class="config-row">
+        <span class="config-label">Velocidad</span>
+        <div class="speed-control">
+          <input
+            type="range"
+            min="0.5"
+            max="3"
+            step="0.5"
+            :value="store.speedMultiplier"
+            @input="store.setSpeedMultiplier(parseFloat($event.target.value))"
+            class="speed-slider"
+          >
+          <span class="speed-value">{{ store.speedMultiplier }}x</span>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.control-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1rem;
-  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
-  border-radius: 8px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-  gap: 1rem;
+.config-section {
+  background: rgba(18, 18, 18, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: all 0.3s ease;
 }
 
-.controls-left,
-.controls-center,
-.controls-right {
+.config-toggle {
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-}
-
-.controls-left {
-  flex: 1;
-}
-
-.controls-center {
-  flex: 2;
-  justify-content: center;
-}
-
-.controls-right {
-  flex: 1;
-  justify-content: flex-end;
-}
-
-.control-btn {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.625rem 1rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  background-color: #2a2a2a;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  background: transparent;
+  border: none;
   color: #cccccc;
-  border: 2px solid #444444;
-  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.control-btn:hover {
-  background-color: #3a3a3a;
-  border-color: #666666;
-  transform: translateY(-1px);
-}
-
-.control-btn:active {
-  transform: translateY(0);
-}
-
-.control-btn.active {
-  background-color: #ff3333;
-  border-color: #ff3333;
+.config-toggle:hover {
+  background: rgba(255, 255, 255, 0.03);
   color: #ffffff;
 }
 
-.control-btn.primary {
-  background: linear-gradient(135deg, #ff3333 0%, #cc0000 100%);
-  border-color: #ff3333;
-  color: #ffffff;
+.toggle-icon {
+  font-size: 0.6rem;
+  color: #666;
+  transition: transform 0.2s ease;
 }
 
-.control-btn.primary:hover {
-  background: linear-gradient(135deg, #ff4444 0%, #dd1111 100%);
-  box-shadow: 0 4px 12px rgba(255, 51, 51, 0.4);
+.toggle-text {
+  flex: 1;
+  text-align: left;
 }
 
-.control-btn.primary.active {
-  background: linear-gradient(135deg, #cc0000 0%, #990000 100%);
+.toggle-badge {
+  font-size: 0.7rem;
+  background: rgba(255, 51, 51, 0.15);
+  color: #ff6666;
+  padding: 0.15rem 0.5rem;
+  border-radius: 10px;
+  font-weight: 700;
 }
 
-.btn-icon {
-  font-size: 1rem;
+.config-body {
+  padding: 0 1rem 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 0.75rem;
 }
 
-.btn-label {
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+.config-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.config-label {
+  font-size: 0.8rem;
+  color: #888;
+  font-weight: 500;
+  min-width: 90px;
+}
+
+.play-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  color: #ccc;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.play-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.play-btn.playing {
+  background: rgba(255, 51, 51, 0.15);
+  border-color: rgba(255, 51, 51, 0.3);
+  color: #ff6666;
+}
+
+.play-icon {
+  font-size: 0.8rem;
 }
 
 .speed-control {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  background-color: #1a1a1a;
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
-}
-
-.speed-label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #999999;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  gap: 0.6rem;
 }
 
 .speed-slider {
-  width: 120px;
+  width: 100px;
   height: 4px;
   -webkit-appearance: none;
   appearance: none;
-  background: #444444;
+  background: #333;
   border-radius: 2px;
   outline: none;
 }
@@ -205,8 +176,8 @@ const toggleFullscreen = async () => {
 .speed-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   background: #ff3333;
   border-radius: 50%;
   cursor: pointer;
@@ -215,12 +186,12 @@ const toggleFullscreen = async () => {
 
 .speed-slider::-webkit-slider-thumb:hover {
   transform: scale(1.2);
-  box-shadow: 0 0 10px rgba(255, 51, 51, 0.5);
+  box-shadow: 0 0 8px rgba(255, 51, 51, 0.5);
 }
 
 .speed-slider::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   background: #ff3333;
   border-radius: 50%;
   cursor: pointer;
@@ -228,32 +199,10 @@ const toggleFullscreen = async () => {
 }
 
 .speed-value {
-  font-size: 0.875rem;
+  font-size: 0.8rem;
   font-weight: 700;
   color: #ff3333;
-  min-width: 30px;
+  min-width: 28px;
   text-align: center;
-}
-
-@media (max-width: 768px) {
-  .control-bar {
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-  
-  .controls-left,
-  .controls-center,
-  .controls-right {
-    flex: 1 1 100%;
-    justify-content: center;
-  }
-  
-  .btn-label {
-    display: none;
-  }
-  
-  .control-btn {
-    padding: 0.75rem;
-  }
 }
 </style>
