@@ -8,15 +8,16 @@ export const useBannerStore = defineStore('banner', () => {
   const isPlaying = ref(true)
   const isFullscreen = ref(false)
   const speedMultiplier = ref(1)
+  const fontSize = ref(40)      // Tamaño de fuente (20-72px)
+  const ledSize = ref(4)        // cellSize (3-6px)
 
-  // Máscaras disponibles (se irán cargando dinámicamente)
+  // Máscaras disponibles
   const masks = ref([
     {
       id: 'classic-red',
       name: 'Classic Red',
       description: 'LED clásico rojo de los 80s/90s'
     }
-    // Se agregarán más máscaras en la Fase 2
   ])
 
   // Getters
@@ -27,10 +28,12 @@ export const useBannerStore = defineStore('banner', () => {
   // Actions
   function setText(newText) {
     text.value = newText
+    saveToStorage()
   }
 
   function setActiveMask(maskId) {
     activeMaskId.value = maskId
+    saveToStorage()
   }
 
   function togglePlay() {
@@ -43,6 +46,17 @@ export const useBannerStore = defineStore('banner', () => {
 
   function setSpeedMultiplier(multiplier) {
     speedMultiplier.value = multiplier
+    saveToStorage()
+  }
+
+  function setFontSize(size) {
+    fontSize.value = Math.max(20, Math.min(72, size))
+    saveToStorage()
+  }
+
+  function setLedSize(size) {
+    ledSize.value = Math.max(3, Math.min(6, size))
+    saveToStorage()
   }
 
   function addMask(mask) {
@@ -51,7 +65,7 @@ export const useBannerStore = defineStore('banner', () => {
     }
   }
 
-  // Persistencia en localStorage
+  // Persistencia
   function loadFromStorage() {
     try {
       const saved = localStorage.getItem('led-banner-state')
@@ -60,6 +74,8 @@ export const useBannerStore = defineStore('banner', () => {
         if (state.text) text.value = state.text
         if (state.activeMaskId) activeMaskId.value = state.activeMaskId
         if (state.speedMultiplier) speedMultiplier.value = state.speedMultiplier
+        if (state.fontSize) fontSize.value = state.fontSize
+        if (state.ledSize) ledSize.value = state.ledSize
       }
     } catch (e) {
       console.error('Error loading from localStorage:', e)
@@ -71,7 +87,9 @@ export const useBannerStore = defineStore('banner', () => {
       const state = {
         text: text.value,
         activeMaskId: activeMaskId.value,
-        speedMultiplier: speedMultiplier.value
+        speedMultiplier: speedMultiplier.value,
+        fontSize: fontSize.value,
+        ledSize: ledSize.value
       }
       localStorage.setItem('led-banner-state', JSON.stringify(state))
     } catch (e) {
@@ -79,28 +97,25 @@ export const useBannerStore = defineStore('banner', () => {
     }
   }
 
-  // Cargar estado al inicializar
   loadFromStorage()
 
-  // Guardar cuando cambie el estado
-  // (se podría usar un watcher en Vue 3.2+)
-
   return {
-    // Estado
     text,
     activeMaskId,
     isPlaying,
     isFullscreen,
     speedMultiplier,
+    fontSize,
+    ledSize,
     masks,
-    // Getters
     activeMask,
-    // Actions
     setText,
     setActiveMask,
     togglePlay,
     toggleFullscreen,
     setSpeedMultiplier,
+    setFontSize,
+    setLedSize,
     addMask,
     saveToStorage
   }

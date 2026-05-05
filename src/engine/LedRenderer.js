@@ -18,9 +18,9 @@ export class LedRenderer {
 
     // Configuración de la grilla LED
     // cellSize controla tanto la resolución de muestreo como el espaciado de dibujo
-    this.cellSize = 4        // Tamaño de cada celda en la grilla (px)
-    this.ledRadius = 1.5     // Radio del LED dentro de la celda
-    this.fontSize = 48       // Tamaño de fuente para renderizar el texto
+    this.cellSize = options.cellSize || 4
+    this.ledRadius = this.cellSize * 0.38
+    this.fontSize = options.fontSize || 48
 
     // Estado de animación
     this.offsetX = 0

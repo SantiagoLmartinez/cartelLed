@@ -16,7 +16,7 @@ const store = useBannerStore()
 let renderer = null
 let animationId = null
 
-// Inicializar renderer
+// Inicializar renderer con parámetros del store
 const initRenderer = () => {
   if (canvasRef.value) {
     const canvas = canvasRef.value
@@ -25,7 +25,9 @@ const initRenderer = () => {
     renderer = new LedRenderer(canvas, ctx, {
       mask: classicRedMask,
       text: store.text,
-      speed: 2
+      speed: store.speedMultiplier * 2,
+      fontSize: store.fontSize,
+      cellSize: store.ledSize
     })
   }
 }
@@ -50,12 +52,24 @@ const resizeCanvas = () => {
       canvas.height = window.innerHeight
     } else {
       canvas.width = parent.clientWidth
-      canvas.height = 300 // Altura fija en modo editor
+      canvas.height = 300
     }
     
     if (renderer) {
       renderer.resize(canvas.width, canvas.height)
     }
+  }
+}
+
+// Reconstruir el renderer con nuevos parámetros
+const rebuildRenderer = () => {
+  if (renderer) {
+    renderer.fontSize = store.fontSize
+    renderer.cellSize = store.ledSize
+    renderer.ledRadius = store.ledSize * 0.38
+    renderer.speed = store.speedMultiplier * 2
+    renderer.updateTextPixels()
+    renderer.resetOffset()
   }
 }
 
@@ -67,22 +81,35 @@ watch(() => store.text, (newText) => {
 })
 
 watch(() => store.activeMaskId, () => {
-  // Por ahora solo tenemos Classic Red
-  // En Fase 2 se cargará la máscara correspondiente
   if (renderer) {
     renderer.setMask(classicRedMask)
   }
 })
 
 watch(() => store.isPlaying, () => {
-  // El loop ya maneja el estado isPlaying
+  // El loop ya maneja isPlaying
+})
+
+// Watchers para parámetros de renderizado
+watch(() => store.fontSize, () => {
+  rebuildRenderer()
+})
+
+watch(() => store.ledSize, () => {
+  rebuildRenderer()
+})
+
+watch(() => store.speedMultiplier, () => {
+  if (renderer) {
+    renderer.speed = store.speedMultiplier * 2
+  }
 })
 
 // Lifecycle
 onMounted(() => {
   nextTick(() => {
-    initRenderer()
     resizeCanvas()
+    initRenderer()
     animate()
   })
   

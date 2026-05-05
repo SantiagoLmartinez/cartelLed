@@ -30,7 +30,7 @@ Aplicación web progresiva (PWA) con soporte nativo Android como cartel LED digi
 
 ---
 
-### [2026-05-04] - Mejoras de UI/UX
+### [2026-05-04] - Mejoras de UI/UX + Parametrización
 
 #### ✅ Cambios Realizados:
 
@@ -48,19 +48,31 @@ Aplicación web progresiva (PWA) con soporte nativo Android como cartel LED digi
    - Sombra interior/exterior para profundidad
    - Etiqueta "DISPLAY" debajo del marco
 
-3. **Secciones colapsables (accordion)**:
-   - **Configuración** (ControlBar.vue) - colapsable, contiene Play/Pause + slider de velocidad
-   - **Estilos de Máscara** (MaskSelector.vue) - colapsable, muestra máscaras disponibles + próx.
+3. **Secciones colapsables (accordion)** - 3 secciones:
+   - **Reproducción** (Play/Pause)
+   - **Parametrización** (Tamaño letra, Velocidad, Resolución LED)
+   - **Estilos de Máscara** (selector de máscaras)
 
 4. **Botón Display flotante**:
    - Botón rojo con gradiente en esquina inferior derecha
-   - Fijo (position: fixed), visible solo en modo editor
+   - Fijo, visible solo en modo editor
    - Efecto hover con elevación y glow
-   - Acceso rápido a pantalla completa
 
-5. **Modo Display mejorado**:
+5. **Parametrización de letra** (nuevo):
+   - **Tamaño de fuente**: slider 20px - 72px (step 2)
+   - **Velocidad**: slider 0.5x - 4x (step 0.5)
+   - **Resolución LED**: slider 3-6 (Alta → Baja)
+   - Preview visual de configuración actual
+   - Persistencia en localStorage
+
+6. **Arquitectura reactiva**:
+   - `bannerStore.js`: nuevos estados `fontSize` y `ledSize` con persistencia
+   - `LedRenderer.js`: acepta `cellSize` y `fontSize` como opciones dinámicas
+   - `LedCanvas.vue`: watchers que reconstruyen el renderer al cambiar parámetros
+   - El display se actualiza en tiempo real al mover los sliders
+
+7. **Modo Display mejorado**:
    - Hint de salida con glassmorphism
-   - Hover mejora visibilidad del hint
 
 ---
 
@@ -73,7 +85,7 @@ Aplicación web progresiva (PWA) con soporte nativo Android como cartel LED digi
 | Fase 3 - UX, Fullscreen y Orientación | ⏳ Pendiente | 0% |
 | Fase 4 - PWA + Android | ⏳ Pendiente | 0% |
 
-**Progreso General:** ~25%
+**Progreso General:** ~30%
 
 ---
 
@@ -84,16 +96,15 @@ Aplicación web progresiva (PWA) con soporte nativo Android como cartel LED digi
 - [ ] Cool Blue - azul hielo moderno
 - [ ] Warm Amber - ámbar vintage
 - [ ] RGB Rainbow - arcoíris dinámico
-- [ ] Módulo de efectos (glow, flicker, scroll variants)
+- [ ] Módulo de efectos visuales
 
 ### Fase 3 - UX, Fullscreen y Orientación
 - [ ] Screen Orientation API
-- [ ] Transiciones animadas entre modos
+- [ ] Transiciones animadas
 
 ### Fase 4 - PWA + Android
 - [ ] Testing de instalación PWA
-- [ ] Integración de Capacitor
-- [ ] Plugin @capacitor/keep-awake
+- [ ] Integración de Capacitor + keep-awake
 
 ---
 
@@ -103,9 +114,9 @@ Aplicación web progresiva (PWA) con soporte nativo Android como cartel LED digi
 |----------|---------|
 | Motor 2 fases | Canvas oculto (bitmap) + Canvas principal (LEDs) |
 | Máscaras modulares | Cada máscara exporta drawLed() + drawBackground() |
-| Persistencia | Pinia + localStorage (texto, máscara, velocidad) |
-| Resolución LED | cellSize=4px para equilibrio calidad/rendimiento |
-| UI Colapsable | Secciones accordion para no saturar la interfaz |
+| Persistencia | Pinia + localStorage (texto, máscara, velocidad, fontSize, ledSize) |
+| Renderizado reactivo | Los sliders actualizan el store → watchers reconstruyen el renderer |
+| UI Colapsable | 3 secciones accordion para no saturar la interfaz |
 
 ---
 
@@ -115,9 +126,10 @@ Aplicación web progresiva (PWA) con soporte nativo Android como cartel LED digi
 |-------|----------|
 | Texto no legible (puntos dispersos) | Muestreo completo + detección RGB + cellSize 4px |
 | Display sin padding horizontal | Marco LED con `padding: 2.5rem 2rem` |
-| UI básica | Rediseño completo con glassmorphism, animaciones, accordion |
+| UI básica | Rediseño completo glassmorphism + animaciones |
+| Sin control de tamaño/velocidad | Sliders de parametrización con preview y persistencia |
 
 ---
 
 ## 📅 Última Actualización
-**Fecha:** 2026-05-04 — **Progreso:** 25% — **Fase Actual:** 1 (Completada)
+**Fecha:** 2026-05-04 — **Progreso:** 30% — **Fase Actual:** 1 (Completada)

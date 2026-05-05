@@ -1,4 +1,5 @@
 <script setup>
+import { onMounted, onUnmounted } from 'vue'
 import LedCanvas from './components/LedCanvas.vue'
 import TextInput from './components/TextInput.vue'
 import ControlBar from './components/ControlBar.vue'
@@ -9,10 +10,12 @@ import { storeToRefs } from 'pinia'
 const store = useBannerStore()
 const { isFullscreen } = storeToRefs(store)
 
+// Alternar modo Display con Fullscreen API
 const toggleDisplay = async () => {
+  const goingToFullscreen = !store.isFullscreen
   store.toggleFullscreen()
   
-  if (!store.isFullscreen) {
+  if (goingToFullscreen) {
     try {
       if (document.documentElement.requestFullscreen) {
         await document.documentElement.requestFullscreen()
@@ -20,8 +23,31 @@ const toggleDisplay = async () => {
     } catch (error) {
       console.log('Fullscreen API no disponible:', error)
     }
+  } else {
+    try {
+      if (document.exitFullscreen) {
+        await document.exitFullscreen()
+      }
+    } catch (error) {
+      console.log('Error al salir de fullscreen:', error)
+    }
   }
 }
+
+// Detectar cuando se sale de fullscreen con Escape
+const onFullscreenChange = () => {
+  if (!document.fullscreenElement && store.isFullscreen) {
+    store.isFullscreen = false
+  }
+}
+
+onMounted(() => {
+  document.addEventListener('fullscreenchange', onFullscreenChange)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('fullscreenchange', onFullscreenChange)
+})
 </script>
 
 <template>
@@ -52,7 +78,6 @@ const toggleDisplay = async () => {
         <!-- Marco del display LED -->
         <div class="led-frame-wrapper">
           <div class="led-frame">
-            <!-- Esquinas decorativas -->
             <div class="frame-corner tl"></div>
             <div class="frame-corner tr"></div>
             <div class="frame-corner bl"></div>
@@ -62,10 +87,14 @@ const toggleDisplay = async () => {
           <div class="frame-label">DISPLAY</div>
         </div>
 
-        <MaskSelector />
+        <!-- Secciones de control colapsables -->
+        <div class="controls-stack">
+          <ControlBar />
+          <MaskSelector />
+        </div>
       </main>
 
-      <!-- Botón Display flotante (siempre visible excepto en fullscreen) -->
+      <!-- Botón Display flotante -->
       <button class="floating-display-btn" @click="toggleDisplay" title="Modo Display">
         <span class="floating-icon">🖥</span>
         <span class="floating-label">Display</span>
@@ -284,14 +313,12 @@ const toggleDisplay = async () => {
 }
 
 /* ============================================
-   FOOTER
+   CONTROLES STACK (accordion sections)
    ============================================ */
-.app-footer {
-  background: rgba(18, 18, 18, 0.95);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
-  padding: 0.75rem 1.5rem;
+.controls-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
 }
 
 /* ============================================
