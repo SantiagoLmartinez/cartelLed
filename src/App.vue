@@ -10,7 +10,6 @@ import { storeToRefs } from 'pinia'
 const store = useBannerStore()
 const { isFullscreen } = storeToRefs(store)
 
-// Alternar modo Display con Fullscreen API
 const toggleDisplay = async () => {
   const goingToFullscreen = !store.isFullscreen
   store.toggleFullscreen()
@@ -34,7 +33,6 @@ const toggleDisplay = async () => {
   }
 }
 
-// Detectar cuando se sale de fullscreen con Escape
 const onFullscreenChange = () => {
   if (!document.fullscreenElement && store.isFullscreen) {
     store.isFullscreen = false
@@ -52,9 +50,25 @@ onUnmounted(() => {
 
 <template>
   <div class="app-container" :class="{ fullscreen: isFullscreen }">
+    <!-- Fila de botones flotantes -->
+    <div v-if="!isFullscreen" class="floating-actions">
+      <button 
+        class="floating-btn play-btn-fab"
+        :class="{ playing: store.isPlaying }"
+        @click="store.togglePlay()"
+        :title="store.isPlaying ? 'Pausar' : 'Reproducir'"
+      >
+        <span class="floating-icon">{{ store.isPlaying ? '⏸' : '▶' }}</span>
+        <span class="floating-label">Play</span>
+      </button>
+      <button class="floating-btn display-btn-fab" @click="toggleDisplay" title="Modo Display">
+        <span class="floating-icon">🖥</span>
+        <span class="floating-label">Display</span>
+      </button>
+    </div>
+
     <!-- Modo Editor -->
     <div v-if="!isFullscreen" class="editor-mode">
-      <!-- Header moderno con gradiente y efecto glass -->
       <header class="app-header">
         <div class="header-content">
           <div class="header-brand">
@@ -75,7 +89,6 @@ onUnmounted(() => {
       <main class="editor-content">
         <TextInput />
         
-        <!-- Marco del display LED -->
         <div class="led-frame-wrapper">
           <div class="led-frame">
             <div class="frame-corner tl"></div>
@@ -87,22 +100,15 @@ onUnmounted(() => {
           <div class="frame-label">DISPLAY</div>
         </div>
 
-        <!-- Secciones de control colapsables -->
         <div class="controls-stack">
           <ControlBar />
           <MaskSelector />
         </div>
       </main>
-
-      <!-- Botón Display flotante -->
-      <button class="floating-display-btn" @click="toggleDisplay" title="Modo Display">
-        <span class="floating-icon">🖥</span>
-        <span class="floating-label">Display</span>
-      </button>
     </div>
 
-    <!-- Modo Display (Fullscreen) -->
-    <div v-else class="display-mode" @click="store.toggleFullscreen()">
+    <!-- Modo Display (Fullscreen) - simple sin marco -->
+    <div v-else class="display-mode" @click="toggleDisplay">
       <LedCanvas :fullscreen="true" />
       <div class="exit-hint">Toca en cualquier lado para salir</div>
     </div>
@@ -110,9 +116,6 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-/* ============================================
-   VARIABLES Y BASE
-   ============================================ */
 .app-container {
   min-height: 100vh;
   background: radial-gradient(ellipse at center, #0d0d0d 0%, #050505 100%);
@@ -129,9 +132,7 @@ onUnmounted(() => {
   margin: 0 auto;
 }
 
-/* ============================================
-   HEADER - Moderno con glassmorphism
-   ============================================ */
+/* HEADER */
 .app-header {
   background: rgba(18, 18, 18, 0.95);
   backdrop-filter: blur(12px);
@@ -224,9 +225,7 @@ onUnmounted(() => {
   50% { opacity: 0.4; box-shadow: none; }
 }
 
-/* ============================================
-   CONTENIDO EDITOR
-   ============================================ */
+/* CONTENIDO */
 .editor-content {
   flex: 1;
   padding: 1.25rem 1.5rem;
@@ -235,9 +234,7 @@ onUnmounted(() => {
   gap: 1.25rem;
 }
 
-/* ============================================
-   MARCO DEL DISPLAY LED - con padding horizontal
-   ============================================ */
+/* MARCO LED */
 .led-frame-wrapper {
   position: relative;
 }
@@ -247,7 +244,7 @@ onUnmounted(() => {
   background: #000000;
   border-radius: 6px;
   border: 2px solid #1a1a1a;
-  padding: 2.5rem 2rem;  /* ← PADDING HORIZONTAL! */
+  padding: 2.5rem 2rem;
   box-shadow: 
     0 0 0 1px rgba(255, 51, 51, 0.05),
     0 8px 32px rgba(0, 0, 0, 0.8),
@@ -259,7 +256,6 @@ onUnmounted(() => {
   border-color: #2a2a2a;
 }
 
-/* Esquinas decorativas */
 .frame-corner {
   position: absolute;
   width: 16px;
@@ -274,33 +270,10 @@ onUnmounted(() => {
   opacity: 1;
 }
 
-.frame-corner.tl {
-  top: 8px;
-  left: 8px;
-  border-width: 2px 0 0 2px;
-  border-radius: 2px 0 0 0;
-}
-
-.frame-corner.tr {
-  top: 8px;
-  right: 8px;
-  border-width: 2px 2px 0 0;
-  border-radius: 0 2px 0 0;
-}
-
-.frame-corner.bl {
-  bottom: 8px;
-  left: 8px;
-  border-width: 0 0 2px 2px;
-  border-radius: 0 0 0 2px;
-}
-
-.frame-corner.br {
-  bottom: 8px;
-  right: 8px;
-  border-width: 0 2px 2px 0;
-  border-radius: 0 0 2px 0;
-}
+.frame-corner.tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; border-radius: 2px 0 0 0; }
+.frame-corner.tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; border-radius: 0 2px 0 0; }
+.frame-corner.bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; border-radius: 0 0 0 2px; }
+.frame-corner.br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; border-radius: 0 0 2px 0; }
 
 .frame-label {
   text-align: center;
@@ -312,45 +285,68 @@ onUnmounted(() => {
   text-transform: uppercase;
 }
 
-/* ============================================
-   CONTROLES STACK (accordion sections)
-   ============================================ */
+/* CONTROLES */
 .controls-stack {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
 }
 
-/* ============================================
-   BOTÓN DISPLAY FLOTANTE
-   ============================================ */
-.floating-display-btn {
+/* BOTONES FLOTANTES */
+.floating-actions {
   position: fixed;
   bottom: 24px;
   right: 24px;
   z-index: 200;
   display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.floating-btn {
+  display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
   padding: 12px 14px;
-  background: linear-gradient(135deg, #ff3333 0%, #cc0000 100%);
   border: none;
   border-radius: 14px;
   color: #fff;
   cursor: pointer;
-  box-shadow: 0 4px 20px rgba(255, 51, 51, 0.4);
   transition: all 0.25s ease;
   min-width: 56px;
 }
 
-.floating-display-btn:hover {
-  transform: translateY(-2px) scale(1.05);
-  box-shadow: 0 8px 30px rgba(255, 51, 51, 0.6);
+.floating-btn:hover { transform: translateY(-2px) scale(1.05); }
+.floating-btn:active { transform: scale(0.95); }
+
+.play-btn-fab {
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
 }
 
-.floating-display-btn:active {
-  transform: scale(0.95);
+.play-btn-fab:hover {
+  background: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.play-btn-fab.playing {
+  background: rgba(255, 51, 51, 0.2);
+  box-shadow: 0 4px 15px rgba(255, 51, 51, 0.3);
+}
+
+.play-btn-fab.playing:hover {
+  background: rgba(255, 51, 51, 0.3);
+  box-shadow: 0 6px 20px rgba(255, 51, 51, 0.4);
+}
+
+.display-btn-fab {
+  background: linear-gradient(135deg, #ff3333 0%, #cc0000 100%);
+  box-shadow: 0 4px 20px rgba(255, 51, 51, 0.4);
+}
+
+.display-btn-fab:hover {
+  box-shadow: 0 8px 30px rgba(255, 51, 51, 0.6);
 }
 
 .floating-icon {
@@ -367,26 +363,23 @@ onUnmounted(() => {
 }
 
 @media (max-width: 480px) {
-  .floating-display-btn {
+  .floating-actions {
     bottom: 16px;
     right: 16px;
+    gap: 8px;
+  }
+
+  .floating-btn {
     padding: 10px 12px;
     min-width: 48px;
     border-radius: 12px;
   }
 
-  .floating-icon {
-    font-size: 1.1rem;
-  }
-
-  .floating-label {
-    font-size: 0.55rem;
-  }
+  .floating-icon { font-size: 1.1rem; }
+  .floating-label { font-size: 0.55rem; }
 }
 
-/* ============================================
-   MODO DISPLAY (Fullscreen)
-   ============================================ */
+/* MODO DISPLAY (Fullscreen) */
 .display-mode {
   position: fixed;
   top: 0;
@@ -422,24 +415,11 @@ onUnmounted(() => {
   color: rgba(255, 255, 255, 0.8);
 }
 
-/* ============================================
-   RESPONSIVE
-   ============================================ */
+/* RESPONSIVE */
 @media (max-width: 480px) {
-  .editor-content {
-    padding: 1rem;
-  }
-  
-  .led-frame {
-    padding: 1.5rem 1rem;
-  }
-  
-  .header-badge .badge-text {
-    display: none;
-  }
-  
-  .header-brand h1 {
-    font-size: 1rem;
-  }
+  .editor-content { padding: 1rem; }
+  .led-frame { padding: 1.5rem 1rem; }
+  .header-badge .badge-text { display: none; }
+  .header-brand h1 { font-size: 1rem; }
 }
 </style>

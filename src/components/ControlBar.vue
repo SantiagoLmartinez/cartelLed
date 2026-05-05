@@ -19,30 +19,6 @@ const ledSizeLabel = (size) => {
 </script>
 
 <template>
-  <!-- Sección CONFIGURACIÓN (colapsable) -->
-  <div class="accordion-section">
-    <button class="accordion-toggle" @click="showConfig = !showConfig">
-      <span class="toggle-icon">{{ showConfig ? '▼' : '▶' }}</span>
-      <span class="toggle-text">Reproducción</span>
-      <span class="toggle-badge" :class="{ playing: store.isPlaying }">
-        {{ store.isPlaying ? '▶' : '⏸' }}
-      </span>
-    </button>
-
-    <div v-if="showConfig" class="accordion-body">
-      <div class="param-row">
-        <button 
-          class="play-btn"
-          :class="{ playing: store.isPlaying }"
-          @click="togglePlay"
-        >
-          <span class="play-icon">{{ store.isPlaying ? '⏸' : '▶' }}</span>
-          {{ store.isPlaying ? 'Pausar' : 'Iniciar' }}
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- Sección PARAMETRIZACIÓN (colapsable) -->
   <div class="accordion-section">
     <button class="accordion-toggle" @click="showParams = !showParams">

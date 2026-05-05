@@ -52,7 +52,10 @@ const resizeCanvas = () => {
       canvas.height = window.innerHeight
     } else {
       canvas.width = parent.clientWidth
-      canvas.height = 300
+      // Altura dinámica: si es modo Display (ancho grande), llenar el contenedor
+      // Si es modo editor, altura fija de 250px
+      const isDisplayMode = parent.clientWidth > 600
+      canvas.height = isDisplayMode ? parent.clientHeight : 250
     }
     
     if (renderer) {
